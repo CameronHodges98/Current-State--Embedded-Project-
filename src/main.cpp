@@ -6,6 +6,8 @@ const int LED_PIN = 13;
 const int WARNING_THRESHOLD = 600;
 const int CRITICAL_THRESHOLD = 850;
 
+const int INTERVAL = 300;
+
 enum SystemState {
     NORMAL,
     WARNING,
@@ -48,6 +50,8 @@ void setup() {
   pinMode(LED_PIN, OUTPUT);
 }
 
+unsigned long lastReadTime = 0;
+
 void loop() {
   int sensorValue = analogRead(A0);
 
@@ -55,5 +59,16 @@ void loop() {
 
   handleState( currentState, sensorValue);
 
-  delay(300);
+  //Real time monitoring
+  unsigned long now = millis();
+
+  if (now - lastReadTime >= INTERVAL) {
+    lastReadTime = now;
+
+    int sensorValue = analogRead(SENSOR_PIN);
+
+    currentState = determineState(sensorValue);
+
+    handleState(currentState, sensorValue);
+  }
 }
